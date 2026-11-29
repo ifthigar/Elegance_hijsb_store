@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELEGANCE HIJABS | Luxury Modest Wear</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.460.0"
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAF8F5] text-[#1C2520]">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect, useMemo, useRef } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import {
+      ShoppingBag,
+      Heart,
+      Search,
+      User,
+      Menu,
+      X,
+      Plus,
+      Minus,
+      Trash2,
+      Edit3,
+      Check,
+      Star,
+      ThumbsUp,
+      MessageCircle,
+      ShieldCheck,
+      Sparkles,
+      Package,
+      Sliders,
+      Lock,
+      LogOut,
+      Upload,
+      ExternalLink,
+      Copy,
+      CheckCircle2,
+      AlertCircle,
+      ArrowRight,
+      Eye,
+      RefreshCw,
+      Tag,
+      Layers,
+      Image as ImageIcon,
+      Phone,
+      Instagram,
+      QrCode
+    } from 'lucide-react';
+
+    // ============================================================================
+    // BRAND IDENTITY & INITIAL DATA CONSTANTS
+    // ============================================================================
+
+    const STORAGE_KEYS = {
+      PRODUCTS: 'eh_products_v1',
+      SETTINGS: 'eh_settings_v1',
+      CART: 'eh_cart_v1',
+      WISHLIST: 'eh_wishlist_v1',
+      LIKES: 'eh_likes_v1',
+      ORDERS: 'eh_orders_v1',
+      ADMIN_AUTH: 'eh_admin_creds_v1'
+    };
+
+    const CATEGORIES = [
+      'All',
+      'Hijabs',
+      'Shawls',
+      'Abayas',
+      'Inner Caps',
+      'Hijab Pins',
+      'Accessories'
+    ];
+
+    const INITIAL_SETTINGS = {
+      brandName: 'ELEGANCE HIJABS',
+      tagline: 'ELEGANCE IN EVERY FOLD',
+      announcementText: 'Exclusive Home-Based Modest Fashion Boutique • Prepaid Orders Only (UPI / GPay) • Pan-India Shipping',
+      heroEyebrow: 'CURATED MODEST LUXURY',
+      heroTitle: 'Grace Woven Into Every Fold',
+      heroSubtitle: 'Discover handpicked premium chiffon, silk-modal hijabs, flowing abayas, and refined accessories crafted for timeless modesty.',
+      heroCtaText: 'Explore Collection',
+      heroImage: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1600&q=85',
+      whatsappPrimary: '7358902847',
+      whatsappSecondary: '9942668249',
+      instagramHandle: '@the.elegance.hijabs',
+      upiId: 'elegancehijabs@okaxis',
+      merchantName: 'ELEGANCE HIJABS',
+      businessNote: 'ELEGANCE HIJABS is an exclusive home-based online boutique. We operate 100% online with doorstep delivery and do not maintain a physical shop or walk-in showroom.'
+    };
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'eh-demo-1',
+        name: 'Royal Emerald Luxury Georgette Hijab',
+        category: 'Hijabs',
+        price: 699,
+        stock: 14,
+        description: 'Feather-light, breathable premium georgette hijab in our signature deep emerald hue. Drapes effortlessly without slipping and stays crisp all day. Includes subtle hand-stitched hem.',
+        colors: ['Emerald Green', 'Champagne Gold', 'Midnight Black', 'Ivory Pearl'],
+        sizes: ['Standard (180 × 75 cm)', 'Maxi (200 × 85 cm)'],
+        image: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: true,
+        isBestSeller: true,
+        isFeatured: true,
+        isDemo: true,
+        likes: 48,
+        reviews: [
+          { id: 'r1', author: 'Amina F.', rating: 5, comment: 'The emerald shade looks so regal! Very soft and easy to pin.', date: 'Demo Review' },
+          { id: 'r2', author: 'Zainab K.', rating: 5, comment: 'Zero transparency and drapes beautifully for festive occasions.', date: 'Demo Review' }
+        ]
+      },
+      {
+        id: 'eh-demo-2',
+        name: 'Champagne Silk-Modal Pleated Shawl',
+        category: 'Shawls',
+        price: 899,
+        stock: 4,
+        description: 'Lustrous satin-modal blend shawl featuring delicate micro-pleats and a soft champagne sheen. Ideal for weddings, Eid gatherings, and elevated evening styling.',
+        colors: ['Champagne Gold', 'Warm Ivory', 'Dusty Rose'],
+        sizes: ['Standard (185 × 70 cm)'],
+        image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: true,
+        isBestSeller: false,
+        isFeatured: true,
+        isDemo: true,
+        likes: 36,
+        reviews: [
+          { id: 'r3', author: 'Mariam S.', rating: 5, comment: 'Looks like pure luxury. Received so many compliments!', date: 'Demo Review' }
+        ]
+      },
+      {
+        id: 'eh-demo-3',
+        name: 'Nida Luxe Open Front Kimono Abaya',
+        category: 'Abayas',
+        price: 2499,
+        stock: 7,
+        description: 'Crafted from Korean Nida fabric with subtle gold piping along the cuffs and lapel. Flowy silhouette with matching waist belt and complimentary chiffon scarf.',
+        colors: ['Deep Emerald', 'Classic Onyx', 'Sandstone'],
+        sizes: ['S (52)', 'M (54)', 'L (56)', 'XL (58)'],
+        image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: false,
+        isBestSeller: true,
+        isFeatured: true,
+        isDemo: true,
+        likes: 62,
+        reviews: [
+          { id: 'r4', author: 'Fatima R.', rating: 5, comment: 'Tailoring is neat and the Nida fabric feels cooling and graceful.', date: 'Demo Review' }
+        ]
+      },
+      {
+        id: 'eh-demo-4',
+        name: 'Bamboo Breathable Tie-Back Inner Cap',
+        category: 'Inner Caps',
+        price: 249,
+        stock: 22,
+        description: 'Ultra-soft organic bamboo jersey under-scarf with adjustable tie-back straps for a zero-headache, non-slip fit throughout the day.',
+        colors: ['Warm Ivory', 'Jet Black', 'Mocha Nude', 'Emerald'],
+        sizes: ['Free Size'],
+        image: 'https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: false,
+        isBestSeller: true,
+        isFeatured: false,
+        isDemo: true,
+        likes: 29,
+        reviews: []
+      },
+      {
+        id: 'eh-demo-5',
+        name: '24K Gold-Plated No-Snag Magnetic Hijab Pins (Set of 4)',
+        category: 'Hijab Pins',
+        price: 349,
+        stock: 3,
+        description: 'Extra-strong neodymium magnetic pins finished in brushed champagne gold and matte emerald. Holds thick shawls securely without leaving pinholes in delicate fabrics.',
+        colors: ['Champagne Gold Set', 'Emerald & Gold Mix'],
+        sizes: ['Set of 4 Pairs'],
+        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: true,
+        isBestSeller: true,
+        isFeatured: true,
+        isDemo: true,
+        likes: 54,
+        reviews: [
+          { id: 'r5', author: 'Hafsa N.', rating: 5, comment: 'Super strong magnets! Never ruins my silk hijabs.', date: 'Demo Review' }
+        ]
+      },
+      {
+        id: 'eh-demo-6',
+        name: 'Velvet Scrunchie Volume Shaper & Pearl Brooch Gift Box',
+        category: 'Accessories',
+        price: 499,
+        stock: 0,
+        description: 'Curated accessory duo featuring an oversized silk-velvet volumizing scrunchie and an heirloom freshwater-style pearl brooch in a signature keepsake box.',
+        colors: ['Ivory & Gold'],
+        sizes: ['Standard Gift Box'],
+        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=85',
+        isNewArrival: false,
+        isBestSeller: false,
+        isFeatured: false,
+        isDemo: true,
+        likes: 41,
+        reviews: []
+      }
+    ];
+
+    // ============================================================================
+    // CUSTOM SVG BRAND LOGO (FAITHFUL TO UPLOADED "ELEGANCE HIJABS" LOGO)
+    // ============================================================================
+
+    const BrandLogo = ({ compact = false, lightMode = false }) => {
+      const greenColor = lightMode ? '#F7F4EB' : '#0A3622';
+      const goldStart = '#DFC07D';
+      const goldMid = '#C5A059';
+      const goldEnd = '#9E7B36';
+
+      return (
+        <div className="inline-flex items-center gap-3 select-none">
+          <svg
+            width={compact ? 42 : 54}
+            height={compact ? 42 : 54}
+            viewBox="0 0 120 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="ELEGANCE HIJABS Monogram Logo"
+            className="shrink-0"
+          >
+            <defs>
+              <linearGradient id="ehGoldGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor={goldStart} />
+                <stop offset="50%" stopColor={goldMid} />
+                <stop offset="100%" stopColor={goldEnd} />
+              </linearGradient>
+              <linearGradient id="ehRibbonGrad" x1="20" y1="90" x2="100" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#9E7B36" />
+                <stop offset="45%" stopColor="#E6CA8A" />
+                <stop offset="100%" stopColor="#B89146" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" stroke="url(#ehGoldGrad)" strokeWidth="1.2" strokeOpacity="0.45" />
+            <path
+              d="M27 25H63V32H58C56 28.5 52 27.5 46 27.5H39V56H52V61H39V91H48C54 91 58 89.5 60 85.5H65V94H27V91.5H31V27.5H27V25Z"
+              fill="url(#ehGoldGrad)"
+            />
+            <path
+              d="M77 25H93V27.5H89V91.5H93V94H77V91.5H81V27.5H77V25Z"
+              fill="url(#ehGoldGrad)"
+            />
+            <path
+              d="M28 86C31 64 46 57 62 52C75 48 84 41 88 26C87 46 77 57 61 62C46 67 34 73 28 86Z"
+              fill="url(#ehRibbonGrad)"
+            />
+            <path
+              d="M32 76C39 62 51 58 64 54C74 51 82 44 86 33C81 47 71 54 58 58C45 62 37 67 32 76Z"
+              fill="#FFF7E2"
+              fillOpacity="0.55"
+            />
+          </svg>
+
+          <div className="flex flex-col leading-none">
+            <span
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", color: greenColor }}
+              className={`${compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} font-bold tracking-[0.14em] uppercase`}
+            >
+              ELEGANCE
+            </span>
+            <span
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: greenColor }}
+              className={`${compact ? 'text-[10px]' : 'text-xs'} font-semibold tracking-[0.34em] uppercase mt-0.5`}
+            >
+              HIJABS
+            </span>
+            {!compact && (
+              <span
+                style={{ color: lightMode ? '#DFC07D' : '#8C6B2B' }}
+                className="text-[9px] tracking-[0.22em] uppercase mt-1 font-medium"
+              >
+                ELEGANCE IN EVERY FOLD
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================================================
+    // SCANNABLE-STYLE GOOGLE PAY / UPI QR COMPONENT (MATCHING UPLOADED GPAY QR)
+    // ============================================================================
+
+    const GPayQrCard = ({ upiId, merchantName, amount }) => {
+      const qrPattern = [
+        [1,1,1,1,1,1,1,0,1,0,1,1,0,1,0,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,1,0,0,1,0,1,1,0,0,1,0,0,0,0,0,1],
+        [1,0,1,1,1,0,1,0,1,1,1,0,0,1,0,1,0,1,1,1,0,1],
+        [1,0,1,1,1,0,1,0,0,1,0,1,0,1,0,1,0,1,1,1,0,1],
+        [1,0,1,1,1,0,1,0,1,0,1,1,1,0,0,1,0,1,1,1,0,1],
+        [1,0,0,0,0,0,1,0,1,0,0,0,1,1,0,1,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,0,1,0,1,0,1,0,0,1,1,1,1,1,1,1],
+        [0,0,0,0,0,0,0,0,1,1,0,1,0,1,0,0,0,0,0,0,0,0],
+        [1,1,0,1,1,0,1,1,0,0,0,0,0,0,1,1,0,1,0,1,1,0],
+        [0,1,1,0,1,1,0,1,0,0,0,0,0,0,1,0,1,1,1,0,0,1],
+        [1,0,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1,1,1],
+        [1,1,0,0,1,1,0,1,0,0,0,0,0,0,1,1,1,0,1,0,0,1],
+        [0,1,1,1,0,1,1,0,0,0,0,0,0,0,1,0,1,1,0,1,1,0],
+        [1,0,0,1,1,0,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,1],
+        [0,0,0,0,0,0,0,0,1,0,1,0,1,1,0,1,1,0,1,0,1,0],
+        [1,1,1,1,1,1,1,0,0,1,1,0,1,0,1,0,1,1,0,1,0,1],
+        [1,0,0,0,0,0,1,0,1,0,0,1,0,1,1,1,0,0,1,0,1,1],
+        [1,0,1,1,1,0,1,0,1,1,1,0,1,0,0,1,1,1,0,1,0,0],
+        [1,0,1,1,1,0,1,0,0,1,0,1,1,1,0,0,1,0,1,1,1,0],
+        [1,0,1,1,1,0,1,0,1,0,1,0,0,1,1,1,0,1,0,0,1,1],
+        [1,0,0,0,0,0,1,0,0,1,1,1,0,0,1,0,1,1,1,0,0,1],
+        [1,1,1,1,1,1,1,0,1,0,1,0,1,1,0,1,0,0,1,1,1,0],
+      ];
+
+      const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(merchantName)}&am=${amount}&cu=INR`;
+
+      return (
+        <div className="bg-white border-2 border-[#C5A059]/40 rounded-2xl p-4 shadow-sm flex flex-col items-center text-center">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0A3622] bg-[#F7F4EB] px-3 py-1 rounded-full border border-[#C5A059]/30">
+              Scan & Pay via Google Pay / Any UPI App
+            </span>
+          </div>
+
+          <div className="relative p-3 bg-white rounded-xl border border-stone-200 shadow-inner my-1">
+            <svg width="176" height="176" viewBox="0 0 22 22" className="block">
+              {qrPattern.map((row, rIdx) =>
+                row.map((cell, cIdx) =>
+                  cell === 1 ? (
+                    <rect
+                      key={`${rIdx}-${cIdx}`}
+                      x={cIdx}
+                      y={rIdx}
+                      width="1"
+                      height="1"
+                      fill="#111827"
+                    />
+                  ) : null
+                )
+              )}
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-11 h-11 rounded-full bg-white shadow-md border border-stone-200 flex items-center justify-center">
+                <svg width="24" height="24" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.345-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-xs text-stone-500 mt-2">Payable Amount</p>
+          <p className="text-2xl font-bold text-[#0A3622]">₹{amount.toLocaleString('en-IN')}</p>
+
+          <div className="mt-2 w-full bg-[#F7F4EB] rounded-lg px-3 py-2 flex items-center justify-between text-xs border border-[#C5A059]/30">
+            <span className="text-stone-600 font-medium truncate">UPI ID: <strong className="text-[#0A3622]">{upiId}</strong></span>
+            <a
+              href={upiDeepLink}
+              className="text-[#0A3622] font-semibold underline hover:text-[#C5A059] ml-2 shrink-0"
+            >
+              Open UPI App
+            </a>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================================================
+    // MAIN APPLICATION COMPONENT
+    // ============================================================================
+
+    function App() {
+      useEffect(() => {
+        const link = document.createElement('link');
+        link.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+      }, []);
+
+      const [products, setProducts] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+          return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+        } catch {
+          return INITIAL_PRODUCTS;
+        }
+      });
+
+      const [settings, setSettings] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          return saved ? { ...INITIAL_SETTINGS, ...JSON.parse(saved) } : INITIAL_SETTINGS;
+        } catch {
+          return INITIAL_SETTINGS;
+        }
+      });
+
+      const [cart, setCart] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.CART);
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [wishlist, setWishlist] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.WISHLIST);
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [likedIds, setLikedIds] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.LIKES);
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [orders, setOrders] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
+      });
+
+      const [adminCreds, setAdminCreds] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
+          return saved ? JSON.parse(saved) : { username: 'admin', password: 'elegance2026' };
+        } catch {
+          return { username: 'admin', password: 'elegance2026' };
+        }
+      });
+
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products)); }, [products]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); }, [settings]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart)); }, [cart]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(wishlist)); }, [wishlist]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.LIKES, JSON.stringify(likedIds)); }, [likedIds]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders)); }, [orders]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, JSON.stringify(adminCreds)); }, [adminCreds]);
+
+      const [activeView, setActiveView] = useState('storefront');
+      const [selectedCategory, setSelectedCategory] = useState('All');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [sortBy, setSortBy] = useState('featured');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      const [selectedProduct, setSelectedProduct] = useState(null);
+      const [cartOpen, setCartOpen] = useState(false);
+      const [wishlistOpen, setWishlistOpen] = useState(false);
+      const [checkoutOpen, setCheckoutOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+      const [loginUser, setLoginUser] = useState('');
+      const [loginPass, setLoginPass] = useState('');
+      const [loginError, setLoginError] = useState('');
+
+      const catalogRef = useRef(null);
+
+      const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3400);
+      };
+
+      const getProductLabels = (product) => {
+        const labels = [];
+        if (product.stock <= 0) {
+          labels.push({ text: 'SOLD OUT', style: 'bg-stone-900 text-white border-stone-700' });
+        } else if (product.stock <= 5) {
+          labels.push({ text: `LIMITED STOCK (${product.stock} LEFT)`, style: 'bg-amber-900 text-amber-50 border-amber-600' });
+        }
+        if (product.isNewArrival) {
+          labels.push({ text: 'NEW ARRIVAL', style: 'bg-[#0A3622] text-[#F7F4EB] border-[#C5A059]' });
+        }
+        if (product.isBestSeller) {
+          labels.push({ text: 'BEST SELLER', style: 'bg-[#C5A059] text-[#0A3622] border-[#0A3622]/30' });
+        }
+        return labels;
+      };
+
+      const handleToggleLike = (productId, e) => {
+        if (e) e.stopPropagation();
+        const alreadyLiked = likedIds.includes(productId);
+        setLikedIds((prev) =>
+          alreadyLiked ? prev.filter((id) => id !== productId) : [...prev, productId]
+        );
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === productId
+              ? { ...p, likes: Math.max(0, (p.likes || 0) + (alreadyLiked ? -1 : 1)) }
+              : p
+          )
+        );
+      };
+
+      const handleToggleWishlist = (productId, e) => {
+        if (e) e.stopPropagation();
+        const exists = wishlist.includes(productId);
+        if (exists) {
+          setWishlist((prev) => prev.filter((id) => id !== productId));
+          showToast('Removed from Wishlist', 'info');
+        } else {
+          setWishlist((prev) => [...prev, productId]);
+          showToast('Saved to your Wishlist');
+        }
+      };
+
+      const handleAddToCart = (product, selectedColor, selectedSize, qty = 1) => {
+        if (product.stock <= 0) {
+          showToast('Sorry, this item is currently Sold Out.', 'error');
+          return;
+        }
+        const color = selectedColor || (product.colors?.[0] || 'Standard');
+        const size = selectedSize || (product.sizes?.[0] || 'Free Size');
+        const itemKey = `${product.id}__${color}__${size}`;
+
+        setCart((prev) => {
+          const existing = prev.find((item) => item.key === itemKey);
+          if (existing) {
+            const nextQty = Math.min(product.stock, existing.quantity + qty);
+            if (nextQty === existing.quantity) {
+              showToast(`Maximum available stock (${product.stock}) already in cart`, 'info');
+              return prev;
+            }
+            showToast(`Updated quantity in Shopping Bag`);
+            return prev.map((item) =>
+              item.key === itemKey ? { ...item, quantity: nextQty } : item
+            );
+          }
+          showToast(`Added "${product.name}" to Shopping Bag`);
+          return [
+            ...prev,
+            {
+              key: itemKey,
+              productId: product.id,
+              name: product.name,
+              price: product.price,
+              image: product.image,
+              color,
+              size,
+              quantity: Math.min(product.stock, qty)
+            }
+          ];
+        });
+      };
+
+      const updateCartQty = (key, delta) => {
+        setCart((prev) =>
+          prev
+            .map((item) => {
+              if (item.key !== key) return item;
+              const liveProduct = products.find((p) => p.id === item.productId);
+              const maxStock = liveProduct ? liveProduct.stock : 99;
+              const nextQty = item.quantity + delta;
+              if (nextQty <= 0) return null;
+              if (nextQty > maxStock) {
+                showToast(`Only ${maxStock} piece(s) available in stock`, 'info');
+                return item;
+              }
+              return { ...item, quantity: nextQty };
+            })
+            .filter(Boolean)
+        );
+      };
+
+      const removeFromCart = (key) => {
+        setCart((prev) => prev.filter((item) => item.key !== key));
+      };
+
+      const handleAddReview = (productId, author, rating, comment) => {
+        const newReview = {
+          id: `rev-${Date.now()}`,
+          author: author.trim() || 'Verified Customer',
+          rating,
+          comment: comment.trim(),
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        };
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === productId ? { ...p, reviews: [newReview, ...(p.reviews || [])] } : p
+          )
+        );
+        if (selectedProduct && selectedProduct.id === productId) {
+          setSelectedProduct((prev) => ({
+            ...prev,
+            reviews: [newReview, ...(prev.reviews || [])]
+          }));
+        }
+        showToast('Thank you! Your review has been published.');
+      };
+
+      const filteredProducts = useMemo(() => {
+        return products
+          .filter((p) => {
+            const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
+            const q = searchQuery.toLowerCase().trim();
+            const matchesSearch =
+              !q ||
+              p.name.toLowerCase().includes(q) ||
+              p.category.toLowerCase().includes(q) ||
+              p.description.toLowerCase().includes(q) ||
+              (p.colors || []).some((c) => c.toLowerCase().includes(q));
+            return matchesCategory && matchesSearch;
+          })
+          .sort((a, b) => {
+            if (sortBy === 'price-low') return a.price - b.price;
+            if (sortBy === 'price-high') return b.price - a.price;
+            if (sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
+            return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
+          });
+      }, [products, selectedCategory, searchQuery, sortBy]);
+
+      const newArrivals = useMemo(() => products.filter((p) => p.isNewArrival), [products]);
+      const bestSellers = useMemo(() => products.filter((p) => p.isBestSeller), [products]);
+
+      const cartSubtotal = useMemo(
+        () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        [cart]
+      );
+
+      const totalCartItems = useMemo(
+        () => cart.reduce((sum, item) => sum + item.quantity, 0),
+        [cart]
+      );
+
+      const handleCompleteOrder = (orderDetails, viaWhatsApp = false, whatsappTargetNumber = null) => {
+        const orderId = `EH-${Math.floor(100000 + Math.random() * 900000)}`;
+        const newOrder = {
+          id: orderId,
+          date: new Date().toLocaleString('en-IN'),
+          customerName: orderDetails.name,
+          phone: orderDetails.phone,
+          address: `${orderDetails.address}, ${orderDetails.city}, ${orderDetails.state} - ${orderDetails.pincode}`,
+          paymentMethod: viaWhatsApp ? 'WhatsApp + UPI Prepaid' : 'UPI / Google Pay Prepaid',
+          transactionId: orderDetails.transactionId || 'Pending on WhatsApp',
+          items: cart,
+          total: cartSubtotal,
+          status: 'Pending Payment Verification'
+        };
+
+        setProducts((prev) =>
+          prev.map((prod) => {
+            const orderedQty = cart
+              .filter((c) => c.productId === prod.id)
+              .reduce((sum, c) => sum + c.quantity, 0);
+            if (orderedQty > 0) {
+              return { ...prod, stock: Math.max(0, prod.stock - orderedQty) };
+            }
+            return prod;
+          })
+        );
+
+        setOrders((prev) => [newOrder, ...prev]);
+
+        if (viaWhatsApp) {
+          const targetPhone = `91${whatsappTargetNumber || settings.whatsappPrimary}`;
+          const itemLines = cart
+            .map(
+              (item, idx) =>
+                `${idx + 1}. *${item.name}* (${item.color}, ${item.size}) × ${item.quantity} = ₹${item.price * item.quantity}`
+            )
+            .join('\n');
+
+          const message = `Assalamu Alaikum *ELEGANCE HIJABS* ✨\nI would like to place a Prepaid Order:\n\n*Order ID:* ${orderId}\n*Customer:* ${orderDetails.name}\n*Phone:* ${orderDetails.phone}\n*Address:* ${orderDetails.address}, ${orderDetails.city}, ${orderDetails.state} - ${orderDetails.pincode}\n\n*Items Ordered:*\n${itemLines}\n\n*Total Payable (Prepaid UPI/GPay):* ₹${cartSubtotal}\n*UPI Ref / Note:* ${orderDetails.transactionId || 'Will share GPay screenshot now'}`;
+
+          window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        setCart([]);
+        setCheckoutOpen(false);
+        setCartOpen(false);
+        showToast(`Order ${orderId} placed! Thank you for shopping with ELEGANCE HIJABS.`);
+      };
+
+      const handleAdminLogin = (e) => {
+        e.preventDefault();
+        if (
+          loginUser.trim() === adminCreds.username &&
+          loginPass === adminCreds.password
+        ) {
+          setIsAdminAuthenticated(true);
+          setLoginError('');
+          setLoginUser('');
+          setLoginPass('');
+          showToast('Welcome back to ELEGANCE HIJABS Admin Studio');
+        } else {
+          setLoginError('Invalid Admin Username or Password. Please try again.');
+        }
+      };
+
+      const scrollToCatalog = (category = 'All') => {
+        setSelectedCategory(category);
+        setActiveView('storefront');
+        setTimeout(() => {
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      };
+
+      if (activeView === 'admin') {
+        return (
+          <div
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            className="min-h-screen bg-[#F7F4EB] text-[#1C2520]"
+          >
+            <header className="sticky top-0 z-40 bg-[#0A3622] text-[#F7F4EB] border-b border-[#C5A059]/30 shadow-md">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <BrandLogo compact lightMode />
+                  <span className="hidden sm:inline-block text-xs uppercase tracking-widest bg-[#C5A059] text-[#0A3622] font-bold px-2.5 py-0.5 rounded-full">
+                    Admin Studio
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setActiveView('storefront')}
+                    className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F7F4EB] text-[#0A3622] hover:bg-[#C5A059] transition flex items-center gap-1.5"
+                  >
+                    <Eye className="w-4 h-4" />
+                    View Live Store
+                  </button>
+                  {isAdminAuthenticated && (
+                    <button
+                      onClick={() => {
+                        setIsAdminAuthenticated(false);
+                        showToast('Logged out of Admin Studio', 'info');
+                      }}
+                      className="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[#C5A059]/40 text-[#F7F4EB] hover:bg-white/10 transition flex items-center gap-1.5"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </button>
+                  )}
+                </div>
+              </div>
+            </header>
+
+            {!isAdminAuthenticated ? (
+              <div className="max-w-md mx-auto px-4 py-16">
+                <div className="bg-white rounded-2xl shadow-xl border border-[#C5A059]/30 p-8">
+                  <div className="flex flex-col items-center text-center mb-6">
+                    <div className="w-12 h-12 rounded-full bg-[#0A3622] text-[#C5A059] flex items-center justify-center mb-3">
+                      <Lock className="w-6 h-6" />
+                    </div>
+                    <h1
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-3xl font-bold text-[#0A3622]"
+                    >
+                      Admin Access
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1">
+                      Manage ELEGANCE HIJABS products, stock, banners & orders without touching code.
+                    </p>
+                  </div>
+
+                  {loginError && (
+                    <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{loginError}</span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleAdminLogin} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                        Admin Username
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={loginUser}
+                        onChange={(e) => setLoginUser(e.target.value)}
+                        placeholder="Enter admin username"
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:border-[#0A3622]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        value={loginPass}
+                        onChange={(e) => setLoginPass(e.target.value)}
+                        placeholder="Enter admin password"
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:border-[#0A3622]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-3 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-semibold hover:bg-[#0F4C30] transition shadow-md"
+                    >
+                      Sign In to Dashboard
+                    </button>
+                  </form>
+
+                  <div className="mt-6 p-3.5 rounded-xl bg-[#F7F4EB] border border-[#C5A059]/40 text-xs text-stone-700">
+                    <p className="font-bold text-[#0A3622] mb-1">Demo Admin Credentials:</p>
+                    <p>Username: <code className="bg-white px-1.5 py-0.5 rounded border">{adminCreds.username}</code></p>
+                    <p className="mt-1">Password: <code className="bg-white px-1.5 py-0.5 rounded border">{adminCreds.password}</code></p>
+                    <p className="text-[11px] text-stone-500 mt-1.5">
+                      You can change your password anytime inside the Security tab after logging in.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <AdminDashboard
+                products={products}
+                setProducts={setProducts}
+                settings={settings}
+                setSettings={setSettings}
+                orders={orders}
+                setOrders={setOrders}
+                adminCreds={adminCreds}
+                setAdminCreds={setAdminCreds}
+                showToast={showToast}
+                resetDemoData={() => {
+                  setProducts(INITIAL_PRODUCTS);
+                  setSettings(INITIAL_SETTINGS);
+                  showToast('Demo products and default banners restored!');
+                }}
+              />
+            )}
+
+            {toast && <ToastBanner toast={toast} />}
+          </div>
+        );
+      }
+
+      return (
+        <div
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          className="min-h-screen bg-[#FAF8F5] text-[#1C2520] flex flex-col"
+        >
+          <div className="bg-[#0A3622] text-[#F7F4EB] text-xs py-2 px-4 text-center border-b border-[#C5A059]/30">
+            <p className="tracking-wide font-medium">{settings.announcementText}</p>
+          </div>
+
+          <div className="bg-[#F7F4EB] border-b border-[#C5A059]/30 py-1.5 px-4 text-center text-[11px] text-[#0A3622] flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1 font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+              PREVIEW STOREFRONT:
+            </span>
+            <span>
+              Initial items marked <strong>DEMO ITEM</strong> display sample pricing & stock. Manage live catalog anytime via{' '}
+              <button
+                onClick={() => setActiveView('admin')}
+                className="underline font-bold hover:text-[#8C6B2B]"
+              >
+                Admin Dashboard
+              </button>.
+            </span>
+          </div>
+
+          <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#C5A059]/25">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="h-20 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    className="lg:hidden p-2 rounded-lg text-[#0A3622] hover:bg-[#F7F4EB]"
+                    aria-label="Toggle Menu"
+                  >
+                    {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                  </button>
+                  <a
+                    href="#top"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSelectedCategory('All');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  >
+                    <BrandLogo compact />
+                  </a>
+                </div>
+
+                <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#1C2520]">
+                  <button
+                    onClick={() => {
+                      setSelectedCategory('All');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Home
+                  </button>
+                  <button
+                    onClick={() => scrollToCatalog('All')}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Shop All
+                  </button>
+                  <button
+                    onClick={() => scrollToCatalog('Hijabs')}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Hijabs
+                  </button>
+                  <button
+                    onClick={() => scrollToCatalog('Shawls')}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Shawls
+                  </button>
+                  <button
+                    onClick={() => scrollToCatalog('Abayas')}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Abayas
+                  </button>
+                  <button
+                    onClick={() => scrollToCatalog('Accessories')}
+                    className="hover:text-[#0A3622] transition"
+                  >
+                    Accessories
+                  </button>
+                </nav>
+
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="hidden md:flex items-center bg-[#F7F4EB] border border-[#C5A059]/35 rounded-full px-3.5 py-1.5 w-52 lg:w-64 focus-within:border-[#0A3622]">
+                    <Search className="w-4 h-4 text-stone-400 mr-2 shrink-0" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        if (e.target.value && catalogRef.current) {
+                          catalogRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                      }}
+                      placeholder="Search hijabs, shawls..."
+                      className="bg-transparent text-xs w-full focus:outline-none text-[#1C2520]"
+                    />
+                    {searchQuery && (
+                      <button onClick={() => setSearchQuery('')} className="text-stone-400 hover:text-stone-700">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => setWishlistOpen(true)}
+                    className="relative p-2.5 rounded-full hover:bg-[#F7F4EB] text-[#0A3622] transition"
+                    aria-label="Wishlist"
+                  >
+                    <Heart className="w-5 h-5" />
+                    {wishlist.length > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#C5A059] text-[#0A3622] text-[10px] font-bold flex items-center justify-center">
+                        {wishlist.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setCartOpen(true)}
+                    className="relative p-2.5 rounded-full hover:bg-[#F7F4EB] text-[#0A3622] transition"
+                    aria-label="Shopping Bag"
+                  >
+                    <ShoppingBag className="w-5 h-5" />
+                    {totalCartItems > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0A3622] text-[#F7F4EB] text-[10px] font-bold flex items-center justify-center">
+                        {totalCartItems}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => setActiveView('admin')}
+                    className="ml-1 px-3 py-2 rounded-full border border-[#0A3622]/25 bg-[#F7F4EB] hover:bg-[#0A3622] hover:text-[#F7F4EB] text-[#0A3622] text-xs font-semibold transition flex items-center gap-1.5"
+                  >
+                    <User className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Admin</span>
+                  </button>
+                </div>
+              </div>
+
+              {mobileMenuOpen && (
+                <div className="lg:hidden pb-4 pt-2 border-t border-[#C5A059]/20 space-y-3">
+                  <div className="flex items-center bg-[#F7F4EB] border border-[#C5A059]/40 rounded-xl px-3 py-2">
+                    <Search className="w-4 h-4 text-stone-400 mr-2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search hijabs, abayas, pins..."
+                      className="bg-transparent text-sm w-full focus:outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-sm font-medium">
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => {
+                          scrollToCatalog(cat);
+                          setMobileMenuOpen(false);
+                        }}
+                        className="text-left px-3 py-2 rounded-lg bg-[#F7F4EB] text-[#0A3622] hover:bg-[#0A3622] hover:text-white transition"
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </header>
+
+          <section className="relative bg-[#0A3622] text-[#F7F4EB] overflow-hidden">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
+              <div className="lg:col-span-6 px-6 sm:px-10 lg:px-12 py-14 lg:py-20 flex flex-col justify-center z-10">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#DFC07D] font-semibold mb-4">
+                  <span className="w-8 h-[1px] bg-[#C5A059]" />
+                  {settings.heroEyebrow}
+                </div>
+
+                <h1
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] text-[#F7F4EB]"
+                >
+                  {settings.heroTitle}
+                </h1>
+
+                <p className="mt-5 text-sm sm:text-base text-[#F7F4EB]/85 leading-relaxed max-w-lg">
+                  {settings.heroSubtitle}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <button
+                    onClick={() => scrollToCatalog('All')}
+                    className="px-7 py-3.5 rounded-full bg-[#C5A059] text-[#0A3622] font-bold text-sm tracking-wide hover:bg-[#DFC07D] transition shadow-lg flex items-center gap-2"
+                  >
+                    {settings.heroCtaText}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <a
+                    href={`https://wa.me/91${settings.whatsappPrimary}?text=${encodeURIComponent(
+                      'Assalamu Alaikum ELEGANCE HIJABS! I would like to enquire about your collection.'
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-6 py-3.5 rounded-full border border-[#C5A059]/60 text-[#F7F4EB] hover:bg-white/10 text-sm font-medium transition flex items-center gap-2"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#DFC07D]" />
+                    WhatsApp Enquiry
+                  </a>
+                </div>
+
+                <div className="mt-10 pt-6 border-t border-white/15 grid grid-cols-3 gap-4 text-xs text-[#F7F4EB]/80">
+                  <div>
+                    <p className="font-bold text-[#DFC07D]">Home-Based Boutique</p>
+                    <p className="text-[11px] opacity-80">Curated with Personal Care</p>
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#DFC07D]">100% Prepaid Safe</p>
+                    <p className="text-[11px] opacity-80">Instant UPI & Google Pay</p>
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#DFC07D]">Premium Fabrics</p>
+                    <p className="text-[11px] opacity-80">Breathable & Non-Slip</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 relative min-h-[320px] lg:min-h-full">
+                <img
+                  src={settings.heroImage}
+                  alt="ELEGANCE HIJABS Luxury Collection"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#0A3622] via-[#0A3622]/30 to-transparent" />
+              </div>
+            </div>
+          </section>
+
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8">
+              <div>
+                <p className="text-xs uppercase tracking-[0.22em] text-[#8C6B2B] font-semibold">
+                  Curated Wardrobe
+                </p>
+                <h2
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-3xl sm:text-4xl font-bold text-[#0A3622] mt-1"
+                >
+                  Shop by Category
+                </h2>
+              </div>
+              <p className="text-xs text-stone-500 mt-2 sm:mt-0">
+                Select a category to filter our modest essentials
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+              {[
+                { name: 'Hijabs', desc: 'Georgette, Chiffon & Silk' },
+                { name: 'Shawls', desc: 'Pleated & Festive Wraps' },
+                { name: 'Abayas', desc: 'Korean Nida & Kimonos' },
+                { name: 'Inner Caps', desc: 'Bamboo Tie-Back Caps' },
+                { name: 'Hijab Pins', desc: 'No-Snag Magnetic Pins' },
+                { name: 'Accessories', desc: 'Scrunchies & Brooches' }
+              ].map((cat) => {
+                const count = products.filter((p) => p.category === cat.name).length;
+                const active = selectedCategory === cat.name;
+                return (
+                  <button
+                    key={cat.name}
+                    onClick={() => scrollToCatalog(cat.name)}
+                    className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${
+                      active
+                        ? 'bg-[#0A3622] text-[#F7F4EB] border-[#0A3622] shadow-md'
+                        : 'bg-white hover:bg-[#F7F4EB] border-[#C5A059]/30 text-[#1C2520]'
+                    }`}
+                  >
+                    <div>
+                      <span
+                        className={`text-[10px] uppercase tracking-widest font-semibold ${
+                          active ? 'text-[#DFC07D]' : 'text-[#8C6B2B]'
+                        }`}
+                      >
+                        {count} {count === 1 ? 'Item' : 'Items'}
+                      </span>
+                      <h3
+                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                        className="text-xl font-bold mt-1"
+                      >
+                        {cat.name}
+                      </h3>
+                    </div>
+                    <p
+                      className={`text-[11px] mt-2 ${
+                        active ? 'text-[#F7F4EB]/80' : 'text-stone-500'
+                      }`}
+                    >
+                      {cat.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {newArrivals.length > 0 && (
+            <section className="bg-[#F7F4EB] border-y border-[#C5A059]/25 py-14">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-end justify-between mb-8">
+                  <div>
+                    <span className="text-xs uppercase tracking-[0.22em] text-[#8C6B2B] font-semibold">
+                      Just Landed
+                    </span>
+                    <h2
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-3xl sm:text-4xl font-bold text-[#0A3622] mt-1"
+                    >
+                      New Arrivals
+                    </h2>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setSortBy('newest');
+                      scrollToCatalog('All');
+                    }}
+                    className="text-xs font-bold uppercase tracking-wider text-[#0A3622] hover:text-[#8C6B2B] flex items-center gap-1"
+                  >
+                    View All <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {newArrivals.slice(0, 3).map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      labels={getProductLabels(product)}
+                      isLiked={likedIds.includes(product.id)}
+                      isWishlisted={wishlist.includes(product.id)}
+                      onToggleLike={handleToggleLike}
+                      onToggleWishlist={handleToggleWishlist}
+                      onOpenDetails={setSelectedProduct}
+                      onAddToCart={handleAddToCart}
+                    />
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          <section ref={catalogRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <span className="text-xs uppercase tracking-[0.22em] text-[#8C6B2B] font-semibold">
+                  Complete Collection
+                </span>
+                <h2
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-3xl sm:text-4xl font-bold text-[#0A3622] mt-1"
+                >
+                  {selectedCategory === 'All' ? 'Featured & All Products' : selectedCategory}
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs">
+                  <Search className="w-4 h-4 text-stone-400 mr-2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter by name or colour..."
+                    className="focus:outline-none w-44"
+                  />
+                </div>
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-xs font-medium text-[#1C2520] focus:outline-none focus:border-[#0A3622]"
+                >
+                  <option value="featured">Sort: Featured</option>
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                    selectedCategory === cat
+                      ? 'bg-[#0A3622] text-[#F7F4EB] shadow-sm'
+                      : 'bg-[#F7F4EB] text-[#0A3622] hover:bg-[#C5A059]/25 border border-[#C5A059]/30'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+                <p className="text-lg font-semibold text-[#0A3622]">No matching products found</p>
+                <p className="text-xs text-stone-500 mt-1">
+                  Try clearing your search filter or selecting another category.
+                </p>
+                <button
+                  onClick={() => {
+                    setSelectedCategory('All');
+                    setSearchQuery('');
+                  }}
+                  className="mt-4 px-5 py-2 rounded-full bg-[#0A3622] text-white text-xs font-semibold"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    labels={getProductLabels(product)}
+                    isLiked={likedIds.includes(product.id)}
+                    isWishlisted={wishlist.includes(product.id)}
+                    onToggleLike={handleToggleLike}
+                    onToggleWishlist={handleToggleWishlist}
+                    onOpenDetails={setSelectedProduct}
+                    onAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {bestSellers.length > 0 && (
+            <section className="bg-[#0A3622] text-[#F7F4EB] py-16">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
+                  <div>
+                    <span className="text-xs uppercase tracking-[0.22em] text-[#DFC07D] font-semibold">
+                      Community Favourites
+                    </span>
+                    <h2
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-3xl sm:text-4xl font-bold text-[#F7F4EB] mt-1"
+                    >
+                      Most-Loved Best Sellers
+                    </h2>
+                  </div>
+                  <p className="text-xs text-[#F7F4EB]/75 mt-2 sm:mt-0">
+                    Hand-packed from our home studio with signature care
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {bestSellers.slice(0, 4).map((product) => (
+                    <div
+                      key={product.id}
+                      onClick={() => setSelectedProduct(product)}
+                      className="bg-[#0F4C30] border border-[#C5A059]/30 rounded-2xl overflow-hidden cursor-pointer group hover:border-[#DFC07D] transition"
+                    >
+                      <div className="relative h-56 overflow-hidden">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <span className="absolute top-3 left-3 bg-[#C5A059] text-[#0A3622] text-[10px] font-bold px-2.5 py-1 rounded-full">
+                          BEST SELLER
+                        </span>
+                      </div>
+                      <div className="p-4">
+                        <p className="text-[11px] text-[#DFC07D] uppercase tracking-wider">{product.category}</p>
+                        <h3 className="font-semibold text-sm text-white mt-0.5 line-clamp-1">{product.name}</h3>
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="text-base font-bold text-[#DFC07D]">₹{product.price}</span>
+                          <span className="text-xs underline text-[#F7F4EB]/80 group-hover:text-white">
+                            View Details
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          <footer className="bg-[#F7F4EB] border-t border-[#C5A059]/35 mt-auto">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+                <div className="md:col-span-5 space-y-4">
+                  <BrandLogo />
+                  <p className="text-xs text-stone-600 leading-relaxed max-w-md">
+                    {settings.businessNote}
+                  </p>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0A3622]/10 text-[#0A3622] text-xs font-semibold">
+                    <ShieldCheck className="w-4 h-4 text-[#0A3622]" />
+                    100% Online Home-Based Store • Prepaid UPI / GPay Only
+                  </div>
+                </div>
+
+                <div className="md:col-span-3 space-y-2.5">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#0A3622]">
+                    Collections
+                  </h4>
+                  <ul className="space-y-2 text-xs text-stone-600">
+                    {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+                      <li key={cat}>
+                        <button
+                          onClick={() => scrollToCatalog(cat)}
+                          className="hover:text-[#0A3622] hover:underline"
+                        >
+                          {cat}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="md:col-span-4 space-y-3">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#0A3622]">
+                    Connect & Order Directly
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <a
+                      href={`https://wa.me/91${settings.whatsappPrimary}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#C5A059]/30 hover:border-[#0A3622] transition"
+                    >
+                      <Phone className="w-4 h-4 text-[#0A3622]" />
+                      <span>
+                        WhatsApp Primary: <strong>+91 {settings.whatsappPrimary}</strong>
+                      </span>
+                    </a>
+                    <a
+                      href={`https://wa.me/91${settings.whatsappSecondary}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#C5A059]/30 hover:border-[#0A3622] transition"
+                    >
+                      <Phone className="w-4 h-4 text-[#0A3622]" />
+                      <span>
+                        WhatsApp Support: <strong>+91 {settings.whatsappSecondary}</strong>
+                      </span>
+                    </a>
+                    <a
+                      href={`https://instagram.com/${settings.instagramHandle.replace('@', '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#C5A059]/30 hover:border-[#0A3622] transition"
+                    >
+                      <Instagram className="w-4 h-4 text-[#8C6B2B]" />
+                      <span>
+                        Instagram: <strong>{settings.instagramHandle}</strong>
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 pt-6 border-t border-[#C5A059]/25 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-2">
+                <p>© {new Date().getFullYear()} {settings.brandName}. All Rights Reserved. Home-Based Online Business.</p>
+                <button
+                  onClick={() => setActiveView('admin')}
+                  className="text-[#0A3622] font-semibold hover:underline"
+                >
+                  Owner Admin Login →
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {selectedProduct && (
+            <ProductDetailModal
+              product={selectedProduct}
+              labels={getProductLabels(selectedProduct)}
+              isLiked={likedIds.includes(selectedProduct.id)}
+              isWishlisted={wishlist.includes(selectedProduct.id)}
+              onClose={() => setSelectedProduct(null)}
+              onToggleLike={handleToggleLike}
+              onToggleWishlist={handleToggleWishlist}
+              onAddToCart={handleAddToCart}
+              onAddReview={handleAddReview}
+            />
+          )}
+
+          {wishlistOpen && (
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+              <div className="w-full max-w-md bg-[#FAF8F5] h-full shadow-2xl flex flex-col">
+                <div className="p-5 bg-[#0A3622] text-[#F7F4EB] flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Heart className="w-5 h-5 text-[#DFC07D]" />
+                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-2xl font-bold">
+                      Saved Wishlist ({wishlist.length})
+                    </h3>
+                  </div>
+                  <button onClick={() => setWishlistOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {wishlist.length === 0 ? (
+                    <div className="text-center py-16 text-stone-500 text-sm">
+                      Your wishlist is empty. Tap the heart icon on any hijab or abaya to save it here.
+                    </div>
+                  ) : (
+                    wishlist.map((id) => {
+                      const item = products.find((p) => p.id === id);
+                      if (!item) return null;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex gap-3.5 bg-white p-3 rounded-2xl border border-[#C5A059]/30"
+                        >
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-20 h-24 object-cover rounded-xl shrink-0"
+                          />
+                          <div className="flex-1 flex flex-col justify-between">
+                            <div>
+                              <h4 className="font-semibold text-sm text-[#0A3622] line-clamp-1">{item.name}</h4>
+                              <p className="text-xs font-bold text-[#8C6B2B] mt-0.5">₹{item.price}</p>
+                            </div>
+                            <div className="flex items-center gap-2 mt-2">
+                              <button
+                                disabled={item.stock <= 0}
+                                onClick={() => {
+                                  handleAddToCart(item);
+                                  setWishlistOpen(false);
+                                  setCartOpen(true);
+                                }}
+                                className="flex-1 py-1.5 px-3 rounded-lg bg-[#0A3622] text-white text-xs font-semibold disabled:opacity-40"
+                              >
+                                {item.stock > 0 ? 'Move to Bag' : 'Sold Out'}
+                              </button>
+                              <button
+                                onClick={() => handleToggleWishlist(item.id)}
+                                className="p-1.5 rounded-lg border border-stone-200 text-stone-500 hover:text-red-600"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {cartOpen && (
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+              <div className="w-full max-w-md bg-[#FAF8F5] h-full shadow-2xl flex flex-col">
+                <div className="p-5 bg-[#0A3622] text-[#F7F4EB] flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5 text-[#DFC07D]" />
+                    <h3 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-2xl font-bold">
+                      Shopping Bag ({totalCartItems})
+                    </h3>
+                  </div>
+                  <button onClick={() => setCartOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {cart.length === 0 ? (
+                    <div className="text-center py-16 text-stone-500 text-sm">
+                      Your shopping bag is currently empty.
+                    </div>
+                  ) : (
+                    cart.map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex gap-3.5 bg-white p-3.5 rounded-2xl border border-[#C5A059]/30"
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-20 h-24 object-cover rounded-xl shrink-0"
+                        />
+                        <div className="flex-1">
+                          <div className="flex justify-between gap-2">
+                            <h4 className="font-semibold text-sm text-[#0A3622] leading-snug">{item.name}</h4>
+                            <button
+                              onClick={() => removeFromCart(item.key)}
+                              className="text-stone-400 hover:text-red-600"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <p className="text-[11px] text-stone-500 mt-0.5">
+                            {item.color} • {item.size}
+                          </p>
+                          <div className="mt-3 flex items-center justify-between">
+                            <div className="inline-flex items-center border border-stone-300 rounded-lg bg-[#FAF8F5]">
+                              <button
+                                onClick={() => updateCartQty(item.key, -1)}
+                                className="p-1.5 hover:text-[#0A3622]"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2.5 text-xs font-bold">{item.quantity}</span>
+                              <button
+                                onClick={() => updateCartQty(item.key, 1)}
+                                className="p-1.5 hover:text-[#0A3622]"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <span className="font-bold text-sm text-[#0A3622]">
+                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="p-5 bg-white border-t border-[#C5A059]/30 space-y-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-stone-600">Subtotal</span>
+                      <span className="text-xl font-bold text-[#0A3622]">
+                        ₹{cartSubtotal.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#8C6B2B] bg-[#F7F4EB] px-3 py-1.5 rounded-lg font-medium">
+                      Prepaid Orders Only (Google Pay / UPI). Cash on Delivery is not available.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setCartOpen(false);
+                        setCheckoutOpen(true);
+                      }}
+                      className="w-full py-3.5 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-sm hover:bg-[#0F4C30] transition shadow-md"
+                    >
+                      Proceed to Prepaid Checkout
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {checkoutOpen && (
+            <CheckoutModal
+              cart={cart}
+              subtotal={cartSubtotal}
+              settings={settings}
+              onClose={() => setCheckoutOpen(false)}
+              onSubmitOrder={handleCompleteOrder}
+            />
+          )}
+
+          {toast && <ToastBanner toast={toast} />}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PRODUCT CARD COMPONENT
+    // ============================================================================
+
+    function ProductCard({
+      product,
+      labels,
+      isLiked,
+      isWishlisted,
+      onToggleLike,
+      onToggleWishlist,
+      onOpenDetails,
+      onAddToCart
+    }) {
+      const isSoldOut = product.stock <= 0;
+
+      return (
+        <div
+          onClick={() => onOpenDetails(product)}
+          className="bg-white rounded-2xl border border-[#C5A059]/25 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer group"
+        >
+          <div className="relative aspect-[4/5] bg-[#F7F4EB] overflow-hidden">
+            <img
+              src={product.image}
+              alt={product.name}
+              className={`w-full h-full object-cover transition duration-500 group-hover:scale-105 ${
+                isSoldOut ? 'opacity-65 grayscale-[35%]' : ''
+              }`}
+            />
+
+            <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+              {labels.map((lbl, idx) => (
+                <span
+                  key={idx}
+                  className={`text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-full border shadow-xs ${lbl.style}`}
+                >
+                  {lbl.text}
+                </span>
+              ))}
+              {product.isDemo && (
+                <span className="text-[9px] font-semibold tracking-widest px-2 py-0.5 rounded-full bg-white/90 text-stone-600 border border-stone-300 w-fit">
+                  DEMO ITEM
+                </span>
+              )}
+            </div>
+
+            <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
+              <button
+                onClick={(e) => onToggleWishlist(product.id, e)}
+                aria-label="Save to Wishlist"
+                className={`w-9 h-9 rounded-full flex items-center justify-center shadow-md transition ${
+                  isWishlisted
+                    ? 'bg-[#0A3622] text-[#DFC07D]'
+                    : 'bg-white/90 text-[#0A3622] hover:bg-[#0A3622] hover:text-white'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+              </button>
+
+              <button
+                onClick={(e) => onToggleLike(product.id, e)}
+                aria-label="Like Product"
+                className={`px-2 py-1.5 rounded-full flex flex-col items-center justify-center shadow-md text-[10px] font-bold transition ${
+                  isLiked
+                    ? 'bg-[#C5A059] text-[#0A3622]'
+                    : 'bg-white/90 text-stone-700 hover:bg-[#F7F4EB]'
+                }`}
+              >
+                <ThumbsUp className="w-3.5 h-3.5" />
+                <span className="mt-0.5">{product.likes || 0}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between text-[11px] text-[#8C6B2B] font-semibold uppercase tracking-wider">
+                <span>{product.category}</span>
+                <span className={isSoldOut ? 'text-red-600' : 'text-stone-500'}>
+                  {isSoldOut ? 'Out of Stock' : `${product.stock} in stock`}
+                </span>
+              </div>
+
+              <h3
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="text-xl font-bold text-[#0A3622] mt-1 leading-snug group-hover:text-[#8C6B2B] transition"
+              >
+                {product.name}
+              </h3>
+
+              {product.colors && product.colors.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  {product.colors.slice(0, 3).map((clr) => (
+                    <span
+                      key={clr}
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-[#F7F4EB] text-stone-600 border border-stone-200"
+                    >
+                      {clr}
+                    </span>
+                  ))}
+                  {product.colors.length > 3 && (
+                    <span className="text-[10px] px-1.5 py-0.5 text-stone-400">
+                      +{product.colors.length - 3}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 pt-3.5 border-t border-stone-100 flex items-center justify-between gap-3">
+              <div>
+                <span className="text-lg font-bold text-[#0A3622]">
+                  ₹{product.price.toLocaleString('en-IN')}
+                </span>
+              </div>
+
+              <button
+                disabled={isSoldOut}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddToCart(product);
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                  isSoldOut
+                    ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                    : 'bg-[#0A3622] text-[#F7F4EB] hover:bg-[#0F4C30] shadow-xs'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                {isSoldOut ? 'Sold Out' : 'Add to Bag'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PRODUCT DETAIL MODAL WITH REVIEWS & COMMENTS
+    // ============================================================================
+
+    function ProductDetailModal({
+      product,
+      labels,
+      isLiked,
+      isWishlisted,
+      onClose,
+      onToggleLike,
+      onToggleWishlist,
+      onAddToCart,
+      onAddReview
+    }) {
+      const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || 'Standard');
+      const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || 'Free Size');
+      const [reviewAuthor, setReviewAuthor] = useState('');
+      const [reviewRating, setReviewRating] = useState(5);
+      const [reviewComment, setReviewComment] = useState('');
+
+      const isSoldOut = product.stock <= 0;
+
+      const handleReviewSubmit = (e) => {
+        e.preventDefault();
+        if (!reviewComment.trim()) return;
+        onAddReview(product.id, reviewAuthor, reviewRating, reviewComment);
+        setReviewAuthor('');
+        setReviewComment('');
+        setReviewRating(5);
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-[#FAF8F5] w-full max-w-4xl rounded-3xl shadow-2xl border border-[#C5A059]/40 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-6 py-4 bg-[#0A3622] text-[#F7F4EB] flex items-center justify-between">
+              <span className="text-xs uppercase tracking-widest text-[#DFC07D] font-semibold">
+                {product.category} {product.isDemo ? '• Demo Catalog Preview' : ''}
+              </span>
+              <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-6 sm:p-8 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="relative rounded-2xl overflow-hidden bg-[#F7F4EB] aspect-[4/5] border border-[#C5A059]/30">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    {labels.map((lbl, i) => (
+                      <span key={i} className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${lbl.style}`}>
+                        {lbl.text}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between space-y-5">
+                  <div>
+                    <h2
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-3xl font-bold text-[#0A3622]"
+                    >
+                      {product.name}
+                    </h2>
+                    <div className="flex items-center gap-4 mt-2">
+                      <span className="text-2xl font-bold text-[#0A3622]">
+                        ₹{product.price.toLocaleString('en-IN')}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                          isSoldOut
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-[#0A3622]/10 text-[#0A3622]'
+                        }`}
+                      >
+                        {isSoldOut ? 'Sold Out' : `${product.stock} Available`}
+                      </span>
+                    </div>
+
+                    <p className="mt-4 text-sm text-stone-600 leading-relaxed">
+                      {product.description}
+                    </p>
+
+                    {product.colors && product.colors.length > 0 && (
+                      <div className="mt-5">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                          Select Colour: <span className="text-[#0A3622]">{selectedColor}</span>
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {product.colors.map((c) => (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => setSelectedColor(c)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                                selectedColor === c
+                                  ? 'bg-[#0A3622] text-[#F7F4EB] border-[#0A3622]'
+                                  : 'bg-white text-stone-700 border-stone-300 hover:border-[#0A3622]'
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {product.sizes && product.sizes.length > 0 && (
+                      <div className="mt-4">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                          Select Size: <span className="text-[#0A3622]">{selectedSize}</span>
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {product.sizes.map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => setSelectedSize(s)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                                selectedSize === s
+                                  ? 'bg-[#0A3622] text-[#F7F4EB] border-[#0A3622]'
+                                  : 'bg-white text-stone-700 border-stone-300 hover:border-[#0A3622]'
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-stone-200 space-y-3">
+                    <div className="flex gap-3">
+                      <button
+                        disabled={isSoldOut}
+                        onClick={() => {
+                          onAddToCart(product, selectedColor, selectedSize, 1);
+                          onClose();
+                        }}
+                        className="flex-1 py-3.5 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-sm hover:bg-[#0F4C30] transition disabled:opacity-45 flex items-center justify-center gap-2"
+                      >
+                        <ShoppingBag className="w-4 h-4" />
+                        {isSoldOut ? 'Currently Sold Out' : 'Add to Shopping Bag'}
+                      </button>
+
+                      <button
+                        onClick={() => onToggleWishlist(product.id)}
+                        className={`p-3.5 rounded-xl border transition ${
+                          isWishlisted
+                            ? 'bg-[#0A3622] text-[#DFC07D] border-[#0A3622]'
+                            : 'bg-white text-[#0A3622] border-stone-300'
+                        }`}
+                        title="Save to Wishlist"
+                      >
+                        <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                      </button>
+
+                      <button
+                        onClick={() => onToggleLike(product.id)}
+                        className={`px-3.5 py-3 rounded-xl border flex items-center gap-1.5 text-xs font-bold transition ${
+                          isLiked
+                            ? 'bg-[#C5A059] text-[#0A3622] border-[#C5A059]'
+                            : 'bg-white text-stone-700 border-stone-300'
+                        }`}
+                      >
+                        <ThumbsUp className="w-4 h-4" />
+                        {product.likes || 0}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-stone-500 text-center">
+                      Prepaid Orders Only (Google Pay / UPI). Home-based boutique dispatch within 24–48 hrs.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-[#C5A059]/30">
+                <h3
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-2xl font-bold text-[#0A3622] mb-4"
+                >
+                  Customer Reviews & Comments ({product.reviews?.length || 0})
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  <form
+                    onSubmit={handleReviewSubmit}
+                    className="md:col-span-5 bg-white p-4 rounded-2xl border border-[#C5A059]/30 space-y-3 h-fit"
+                  >
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#0A3622]">
+                      Leave a Review or Question
+                    </p>
+                    <input
+                      type="text"
+                      required
+                      value={reviewAuthor}
+                      onChange={(e) => setReviewAuthor(e.target.value)}
+                      placeholder="Your Name"
+                      className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewRating(star)}
+                          className="p-0.5"
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
+                              star <= reviewRating
+                                ? 'text-[#C5A059] fill-[#C5A059]'
+                                : 'text-stone-300'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                      <span className="text-[11px] text-stone-500 ml-2">{reviewRating} / 5 Stars</span>
+                    </div>
+                    <textarea
+                      required
+                      rows={3}
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share feedback on fabric, drape, or ask a question..."
+                      className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-xl bg-[#0A3622] text-white text-xs font-bold hover:bg-[#0F4C30]"
+                    >
+                      Post Comment
+                    </button>
+                  </form>
+
+                  <div className="md:col-span-7 space-y-3">
+                    {!product.reviews || product.reviews.length === 0 ? (
+                      <div className="bg-white/70 p-6 rounded-2xl border border-stone-200 text-xs text-stone-500 text-center">
+                        No reviews yet. Be the first to share your thoughts on this piece!
+                      </div>
+                    ) : (
+                      product.reviews.map((rev) => (
+                        <div
+                          key={rev.id}
+                          className="bg-white p-4 rounded-2xl border border-stone-200 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-xs text-[#0A3622]">{rev.author}</span>
+                            <span className="text-[10px] text-stone-400">{rev.date}</span>
+                          </div>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: rev.rating }).map((_, idx) => (
+                              <Star key={idx} className="w-3.5 h-3.5 text-[#C5A059] fill-[#C5A059]" />
+                            ))}
+                          </div>
+                          <p className="text-xs text-stone-600 leading-relaxed">{rev.comment}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PREPAID CHECKOUT MODAL (GOOGLE PAY / UPI ONLY + WHATSAPP ORDER)
+    // ============================================================================
+
+    function CheckoutModal({ cart, subtotal, settings, onClose, onSubmitOrder }) {
+      const [name, setName] = useState('');
+      const [phone, setPhone] = useState('');
+      const [address, setAddress] = useState('');
+      const [city, setCity] = useState('');
+      const [state, setState] = useState('Tamil Nadu');
+      const [pincode, setPincode] = useState('');
+      const [transactionId, setTransactionId] = useState('');
+      const [selectedWa, setSelectedWa] = useState(settings.whatsappPrimary);
+
+      const isFormValid = name.trim() && phone.trim() && address.trim() && city.trim() && pincode.trim();
+
+      const handleDirectPrepaidSubmit = (e) => {
+        e.preventDefault();
+        if (!isFormValid) return;
+        onSubmitOrder({ name, phone, address, city, state, pincode, transactionId }, false);
+      };
+
+      const handleWhatsAppOrder = () => {
+        if (!isFormValid) return;
+        onSubmitOrder({ name, phone, address, city, state, pincode, transactionId }, true, selectedWa);
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-[#FAF8F5] w-full max-w-4xl rounded-3xl shadow-2xl border border-[#C5A059]/40 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-6 py-4 bg-[#0A3622] text-[#F7F4EB] flex items-center justify-between">
+              <div>
+                <h3 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-2xl font-bold">
+                  Prepaid Checkout
+                </h3>
+                <p className="text-[11px] text-[#DFC07D]">
+                  UPI / Google Pay Prepaid Only • Cash on Delivery Not Available
+                </p>
+              </div>
+              <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleDirectPrepaidSubmit} className="overflow-y-auto p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-7 space-y-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A3622]">
+                  1. Shipping Details
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">WhatsApp / Mobile Number *</label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">Complete Delivery Address *</label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House/Flat No., Street, Landmark"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">City *</label>
+                    <input
+                      type="text"
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="City"
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">State *</label>
+                    <input
+                      type="text"
+                      required
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1">Pincode *</label>
+                    <input
+                      type="text"
+                      required
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value)}
+                      placeholder="600001"
+                      className="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                    />
+                  </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-stone-200 space-y-2">
+                  <p className="text-xs font-bold text-[#0A3622]">Order Summary ({cart.length} items)</p>
+                  {cart.map((item) => (
+                    <div key={item.key} className="flex justify-between text-xs text-stone-600">
+                      <span>
+                        {item.name} ({item.color}) × {item.quantity}
+                      </span>
+                      <span className="font-semibold text-[#0A3622]">₹{item.price * item.quantity}</span>
+                    </div>
+                  ))}
+                  <div className="pt-2 border-t border-stone-200 flex justify-between font-bold text-sm text-[#0A3622]">
+                    <span>Total Prepaid Amount</span>
+                    <span>₹{subtotal.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A3622]">
+                  2. Google Pay / UPI Prepaid Payment
+                </h4>
+
+                <GPayQrCard
+                  upiId={settings.upiId}
+                  merchantName={settings.merchantName}
+                  amount={subtotal}
+                />
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                    UPI Transaction ID / UTR Number (Optional for WhatsApp)
+                  </label>
+                  <input
+                    type="text"
+                    value={transactionId}
+                    onChange={(e) => setTransactionId(e.target.value)}
+                    placeholder="e.g., 432981094821"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#0A3622]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!isFormValid}
+                  className="w-full py-3 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-xs hover:bg-[#0F4C30] transition disabled:opacity-45 shadow-md"
+                >
+                  Confirm Prepaid Order (₹{subtotal.toLocaleString('en-IN')})
+                </button>
+
+                <div className="pt-2 border-t border-stone-200 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] text-stone-600">
+                    <span>Send Order via WhatsApp:</span>
+                    <select
+                      value={selectedWa}
+                      onChange={(e) => setSelectedWa(e.target.value)}
+                      className="bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold"
+                    >
+                      <option value={settings.whatsappPrimary}>{settings.whatsappPrimary}</option>
+                      {settings.whatsappSecondary && (
+                        <option value={settings.whatsappSecondary}>{settings.whatsappSecondary}</option>
+                      )}
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!isFormValid}
+                    onClick={handleWhatsAppOrder}
+                    className="w-full py-3 rounded-xl bg-[#1E7E48] text-white font-bold text-xs hover:bg-[#176438] transition disabled:opacity-45 flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Complete & Share Receipt on WhatsApp
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // NO-CODE ADMIN DASHBOARD COMPONENT
+    // ============================================================================
+
+    function AdminDashboard({
+      products,
+      setProducts,
+      settings,
+      setSettings,
+      orders,
+      setOrders,
+      adminCreds,
+      setAdminCreds,
+      showToast,
+      resetDemoData
+    }) {
+      const [tab, setTab] = useState('products');
+      const [editingProduct, setEditingProduct] = useState(null);
+      const [showProductForm, setShowProductForm] = useState(false);
+
+      const emptyForm = {
+        name: '',
+        category: 'Hijabs',
+        price: '',
+        stock: '',
+        description: '',
+        colorsText: 'Emerald Green, Champagne Gold, Ivory',
+        sizesText: 'Standard (180 × 75 cm)',
+        image: '',
+        isNewArrival: true,
+        isBestSeller: false,
+        isFeatured: true,
+        isDemo: false
+      };
+      const [formState, setFormState] = useState(emptyForm);
+
+      const [newUsername, setNewUsername] = useState(adminCreds.username);
+      const [newPassword, setNewPassword] = useState('');
+      const [confirmPassword, setConfirmPassword] = useState('');
+
+      const openAddForm = () => {
+        setEditingProduct(null);
+        setFormState(emptyForm);
+        setShowProductForm(true);
+      };
+
+      const openEditForm = (product) => {
+        setEditingProduct(product);
+        setFormState({
+          name: product.name,
+          category: product.category,
+          price: String(product.price),
+          stock: String(product.stock),
+          description: product.description,
+          colorsText: (product.colors || []).join(', '),
+          sizesText: (product.sizes || []).join(', '),
+          image: product.image,
+          isNewArrival: !!product.isNewArrival,
+          isBestSeller: !!product.isBestSeller,
+          isFeatured: !!product.isFeatured,
+          isDemo: !!product.isDemo
+        });
+        setShowProductForm(true);
+      };
+
+      const handleImageFileUpload = (e, target = 'product') => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (target === 'product') {
+            setFormState((prev) => ({ ...prev, image: reader.result }));
+          } else if (target === 'hero') {
+            setSettings((prev) => ({ ...prev, heroImage: reader.result }));
+            showToast('Hero Banner image updated!');
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const handleSaveProduct = (e) => {
+        e.preventDefault();
+        const parsedPrice = Math.max(0, Number(formState.price) || 0);
+        const parsedStock = Math.max(0, parseInt(formState.stock, 10) || 0);
+        const colors = formState.colorsText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const sizes = formState.sizesText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const fallbackImg =
+          'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=900&q=85';
+
+        if (editingProduct) {
+          setProducts((prev) =>
+            prev.map((p) =>
+              p.id === editingProduct.id
+                ? {
+                    ...p,
+                    name: formState.name.trim(),
+                    category: formState.category,
+                    price: parsedPrice,
+                    stock: parsedStock,
+                    description: formState.description.trim(),
+                    colors: colors.length ? colors : ['Standard'],
+                    sizes: sizes.length ? sizes : ['Free Size'],
+                    image: formState.image.trim() || fallbackImg,
+                    isNewArrival: formState.isNewArrival,
+                    isBestSeller: formState.isBestSeller,
+                    isFeatured: formState.isFeatured,
+                    isDemo: formState.isDemo
+                  }
+                : p
+            )
+          );
+          showToast('Product updated & published to storefront!');
+        } else {
+          const newProd = {
+            id: `eh-prod-${Date.now()}`,
+            name: formState.name.trim(),
+            category: formState.category,
+            price: parsedPrice,
+            stock: parsedStock,
+            description: formState.description.trim(),
+            colors: colors.length ? colors : ['Standard'],
+            sizes: sizes.length ? sizes : ['Free Size'],
+            image: formState.image.trim() || fallbackImg,
+            isNewArrival: formState.isNewArrival,
+            isBestSeller: formState.isBestSeller,
+            isFeatured: formState.isFeatured,
+            isDemo: formState.isDemo,
+            likes: 0,
+            reviews: []
+          };
+          setProducts((prev) => [newProd, ...prev]);
+          showToast('New product added to ELEGANCE HIJABS!');
+        }
+
+        setShowProductForm(false);
+        setEditingProduct(null);
+      };
+
+      const handleDeleteProduct = (id) => {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        showToast('Product deleted from catalog', 'info');
+      };
+
+      const handleQuickStockChange = (id, delta) => {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p))
+        );
+      };
+
+      const handleMarkSoldOut = (id) => {
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, stock: 0 } : p)));
+        showToast('Marked as Sold Out (Stock set to 0)', 'info');
+      };
+
+      const handlePasswordUpdate = (e) => {
+        e.preventDefault();
+        if (newPassword.length < 6) {
+          showToast('Password must be at least 6 characters long', 'error');
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showToast('Passwords do not match', 'error');
+          return;
+        }
+        setAdminCreds({ username: newUsername.trim() || 'admin', password: newPassword });
+        setNewPassword('');
+        setConfirmPassword('');
+        showToast('Admin Login credentials updated successfully!');
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'products', label: `Products & Stock (${products.length})`, icon: Package },
+                { id: 'banner', label: 'Banners & Store Content', icon: Sliders },
+                { id: 'orders', label: `Prepaid Orders (${orders.length})`, icon: ShoppingBag },
+                { id: 'security', label: 'Admin Password & Settings', icon: Lock }
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
+                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition ${
+                      tab === item.id
+                        ? 'bg-[#0A3622] text-[#F7F4EB] shadow-md'
+                        : 'bg-white text-[#0A3622] border border-[#C5A059]/30 hover:bg-[#FAF8F5]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {tab === 'products' && (
+              <button
+                onClick={openAddForm}
+                className="px-5 py-2.5 rounded-xl bg-[#C5A059] text-[#0A3622] font-bold text-xs sm:text-sm hover:bg-[#DFC07D] transition shadow-sm flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Add New Product
+              </button>
+            )}
+          </div>
+
+          {tab === 'products' && (
+            <div className="space-y-6">
+              {showProductForm && (
+                <div className="bg-white rounded-3xl border-2 border-[#0A3622] p-6 sm:p-8 shadow-xl">
+                  <div className="flex items-center justify-between mb-6">
+                    <h2
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-2xl font-bold text-[#0A3622]"
+                    >
+                      {editingProduct ? `Edit Product: ${editingProduct.name}` : 'Add New Product'}
+                    </h2>
+                    <button
+                      onClick={() => setShowProductForm(false)}
+                      className="p-2 rounded-lg hover:bg-stone-100"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSaveProduct} className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <div className="md:col-span-7 space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Product Name *</label>
+                          <input
+                            type="text"
+                            required
+                            value={formState.name}
+                            onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                            placeholder="e.g., Emerald Silk Chiffon Hijab"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Category *</label>
+                          <select
+                            value={formState.category}
+                            onChange={(e) => setFormState({ ...formState, category: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs bg-white"
+                          >
+                            {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+                              <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">Price in INR (₹) *</label>
+                          <input
+                            type="number"
+                            required
+                            min="1"
+                            value={formState.price}
+                            onChange={(e) => setFormState({ ...formState, price: e.target.value })}
+                            placeholder="699"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">
+                            Available Stock (0 = Sold Out) *
+                          </label>
+                          <input
+                            type="number"
+                            required
+                            min="0"
+                            value={formState.stock}
+                            onChange={(e) => setFormState({ ...formState, stock: e.target.value })}
+                            placeholder="10"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-stone-700 mb-1">Description & Fabric Details *</label>
+                        <textarea
+                          required
+                          rows={3}
+                          value={formState.description}
+                          onChange={(e) => setFormState({ ...formState, description: e.target.value })}
+                          placeholder="Describe material, drape, opacity, and care instructions..."
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">
+                            Available Colours (comma separated)
+                          </label>
+                          <input
+                            type="text"
+                            value={formState.colorsText}
+                            onChange={(e) => setFormState({ ...formState, colorsText: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 mb-1">
+                            Available Sizes (comma separated)
+                          </label>
+                          <input
+                            type="text"
+                            value={formState.sizesText}
+                            onChange={(e) => setFormState({ ...formState, sizesText: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-4 pt-2">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={formState.isNewArrival}
+                            onChange={(e) => setFormState({ ...formState, isNewArrival: e.target.checked })}
+                          />
+                          Show "NEW ARRIVAL" Label
+                        </label>
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={formState.isBestSeller}
+                            onChange={(e) => setFormState({ ...formState, isBestSeller: e.target.checked })}
+                          />
+                          Show "BEST SELLER" Label
+                        </label>
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={formState.isFeatured}
+                            onChange={(e) => setFormState({ ...formState, isFeatured: e.target.checked })}
+                          />
+                          Featured on Homepage
+                        </label>
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer text-stone-500">
+                          <input
+                            type="checkbox"
+                            checked={formState.isDemo}
+                            onChange={(e) => setFormState({ ...formState, isDemo: e.target.checked })}
+                          />
+                          Mark as Demo Item
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-5 flex flex-col justify-between bg-[#FAF8F5] p-5 rounded-2xl border border-[#C5A059]/30 space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[#0A3622] mb-2">
+                          Product Image (Upload from Phone/PC or Paste Link)
+                        </label>
+                        <label className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border-2 border-dashed border-[#0A3622]/40 bg-white hover:bg-[#F7F4EB] cursor-pointer text-xs font-bold text-[#0A3622]">
+                          <Upload className="w-4 h-4" />
+                          Upload Photo from Device
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleImageFileUpload(e, 'product')}
+                            className="hidden"
+                          />
+                        </label>
+                        <input
+                          type="text"
+                          value={formState.image}
+                          onChange={(e) => setFormState({ ...formState, image: e.target.value })}
+                          placeholder="Or paste image URL here..."
+                          className="w-full mt-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
+                        />
+                      </div>
+
+                      {formState.image && (
+                        <div className="h-48 rounded-xl overflow-hidden border border-stone-200 bg-white">
+                          <img src={formState.image} alt="Preview" className="w-full h-full object-cover" />
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="w-full py-3.5 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-xs hover:bg-[#0F4C30] transition shadow-md"
+                      >
+                        {editingProduct ? 'Save Product Changes' : 'Publish Product to Store'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {products.map((product) => (
+                  <div
+                    key={product.id}
+                    className="bg-white rounded-2xl border border-[#C5A059]/30 p-4 flex flex-col justify-between shadow-xs"
+                  >
+                    <div className="flex gap-3.5">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-20 h-24 object-cover rounded-xl shrink-0 bg-[#F7F4EB]"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold uppercase text-[#8C6B2B]">{product.category}</span>
+                          {product.isDemo && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 font-semibold">
+                              DEMO
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-bold text-sm text-[#0A3622] line-clamp-1 mt-0.5">{product.name}</h3>
+                        <p className="text-sm font-bold text-[#1C2520] mt-1">₹{product.price}</p>
+
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="text-[11px] text-stone-500">Stock:</span>
+                          <button
+                            onClick={() => handleQuickStockChange(product.id, -1)}
+                            className="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-xs font-bold"
+                          >
+                            -
+                          </button>
+                          <span
+                            className={`text-xs font-bold px-1.5 ${
+                              product.stock === 0
+                                ? 'text-red-600'
+                                : product.stock <= 5
+                                ? 'text-amber-700'
+                                : 'text-[#0A3622]'
+                            }`}
+                          >
+                            {product.stock}
+                          </span>
+                          <button
+                            onClick={() => handleQuickStockChange(product.id, 1)}
+                            className="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-xs font-bold"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                      <button
+                        onClick={() => openEditForm(product)}
+                        className="flex-1 py-2 px-3 rounded-lg bg-[#F7F4EB] hover:bg-[#0A3622] hover:text-white text-[#0A3622] text-xs font-bold transition flex items-center justify-center gap-1"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleMarkSoldOut(product.id)}
+                        className="py-2 px-2.5 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-50 text-[11px] font-semibold"
+                      >
+                        Sold Out
+                      </button>
+                      <button
+                        onClick={() => handleDeleteProduct(product.id)}
+                        className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                        title="Delete Product"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'banner' && (
+            <div className="bg-white rounded-3xl border border-[#C5A059]/30 p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <h2
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-2xl font-bold text-[#0A3622]"
+                >
+                  Customize Homepage Banners, Text & Contact Info
+                </h2>
+                <p className="text-xs text-stone-500 mt-1">
+                  Every change you type here saves automatically and updates your live website immediately.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1">Top Announcement Bar Text</label>
+                    <input
+                      type="text"
+                      value={settings.announcementText}
+                      onChange={(e) => setSettings({ ...settings, announcementText: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1">Hero Banner Small Eyebrow</label>
+                    <input
+                      type="text"
+                      value={settings.heroEyebrow}
+                      onChange={(e) => setSettings({ ...settings, heroEyebrow: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1">Hero Main Headline</label>
+                    <input
+                      type="text"
+                      value={settings.heroTitle}
+                      onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1">Hero Description</label>
+                    <textarea
+                      rows={3}
+                      value={settings.heroSubtitle}
+                      onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Primary WhatsApp</label>
+                      <input
+                        type="text"
+                        value={settings.whatsappPrimary}
+                        onChange={(e) => setSettings({ ...settings, whatsappPrimary: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Secondary WhatsApp</label>
+                      <input
+                        type="text"
+                        value={settings.whatsappSecondary}
+                        onChange={(e) => setSettings({ ...settings, whatsappSecondary: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Instagram ID</label>
+                      <input
+                        type="text"
+                        value={settings.instagramHandle}
+                        onChange={(e) => setSettings({ ...settings, instagramHandle: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Google Pay / UPI ID</label>
+                      <input
+                        type="text"
+                        value={settings.upiId}
+                        onChange={(e) => setSettings({ ...settings, upiId: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block text-xs font-bold text-stone-700">Homepage Hero Banner Photo</label>
+                  <label className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border-2 border-dashed border-[#0A3622]/40 bg-[#FAF8F5] hover:bg-[#F7F4EB] cursor-pointer text-xs font-bold text-[#0A3622]">
+                    <Upload className="w-4 h-4" />
+                    Upload New Hero Banner Image
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageFileUpload(e, 'hero')}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <div className="rounded-2xl overflow-hidden border border-stone-200 h-56">
+                    <img src={settings.heroImage} alt="Hero Preview" className="w-full h-full object-cover" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1">Home-Based Business Footer Note</label>
+                    <textarea
+                      rows={3}
+                      value={settings.businessNote}
+                      onChange={(e) => setSettings({ ...settings, businessNote: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => showToast('All storefront settings saved!')}
+                    className="w-full py-3 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-xs hover:bg-[#0F4C30]"
+                  >
+                    Save & Apply Storefront Changes
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === 'orders' && (
+            <div className="space-y-4">
+              {orders.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-[#C5A059]/30 p-12 text-center">
+                  <ShoppingBag className="w-10 h-10 text-[#C5A059] mx-auto mb-3" />
+                  <h3 className="font-bold text-[#0A3622]">No Customer Orders Yet</h3>
+                  <p className="text-xs text-stone-500 mt-1">
+                    When customers place a Prepaid UPI / WhatsApp order on your storefront, it will appear here automatically.
+                  </p>
+                </div>
+              ) : (
+                orders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="bg-white rounded-2xl border border-[#C5A059]/30 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm text-[#0A3622]">{ord.id}</span>
+                        <span className="text-[11px] text-stone-400">{ord.date}</span>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F4EB] text-[#0A3622] border border-[#C5A059]/40">
+                          {ord.paymentMethod}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-stone-800">
+                        {ord.customerName} • {ord.phone}
+                      </p>
+                      <p className="text-xs text-stone-500">{ord.address}</p>
+                      <p className="text-xs text-[#8C6B2B] font-semibold">
+                        UPI Ref: {ord.transactionId} • Total: ₹{ord.total}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={ord.status}
+                        onChange={(e) => {
+                          const nextStatus = e.target.value;
+                          setOrders((prev) =>
+                            prev.map((o) => (o.id === ord.id ? { ...o, status: nextStatus } : o))
+                          );
+                          showToast(`Order ${ord.id} updated to ${nextStatus}`);
+                        }}
+                        className="px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-[#FAF8F5]"
+                      >
+                        <option value="Pending Payment Verification">Pending Payment Verification</option>
+                        <option value="Payment Verified & Packing">Payment Verified & Packing</option>
+                        <option value="Dispatched">Dispatched</option>
+                        <option value="Delivered">Delivered</option>
+                      </select>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {tab === 'security' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form
+                onSubmit={handlePasswordUpdate}
+                className="bg-white rounded-3xl border border-[#C5A059]/30 p-6 sm:p-8 space-y-4"
+              >
+                <h3
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-2xl font-bold text-[#0A3622]"
+                >
+                  Change Admin Login Password
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Update your Admin username or password anytime to keep your store dashboard secure.
+                </p>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Admin Username</label>
+                  <input
+                    type="text"
+                    required
+                    value={newUsername}
+                    onChange={(e) => setNewUsername(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">New Password (min 6 chars)</label>
+                  <input
+                    type="password"
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter new password"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Confirm New Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-xl bg-[#0A3622] text-[#F7F4EB] font-bold text-xs hover:bg-[#0F4C30]"
+                >
+                  Update Admin Credentials
+                </button>
+              </form>
+
+              <div className="bg-white rounded-3xl border border-[#C5A059]/30 p-6 sm:p-8 flex flex-col justify-between space-y-4">
+                <div>
+                  <h3
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    className="text-2xl font-bold text-[#0A3622]"
+                  >
+                    Catalog Backup & Demo Reset
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                    Need to restore the original demo hijabs, shawls, and default banners? Click below to reset the demo catalog.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={resetDemoData}
+                  className="py-3 px-4 rounded-xl border border-[#0A3622] text-[#0A3622] font-bold text-xs hover:bg-[#F7F4EB] flex items-center justify-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Restore Original Demo Products
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // TOAST NOTIFICATION BANNER
+    // ============================================================================
+
+    function ToastBanner({ toast }) {
+      return (
+        <div className="fixed bottom-5 right-5 z-50 bg-[#0A3622] text-[#F7F4EB] border border-[#C5A059] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold max-w-sm animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-[#DFC07D] shrink-0" />
+          <span>{toast.message}</span>
+        </div>
+      );
+    }
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
